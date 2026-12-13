@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameVault — فحص جهازي</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f1115;color:#eee;margin:0;padding:20px}
+  h2{margin:4px 0 14px}
+  pre{background:#1a1d24;border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.7}
+  button{background:#2ea6ff;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;width:100%}
+  .muted{color:#9aa3b2;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<h2>🤖 فحص جهازي تلقائيًا</h2>
+<pre id="out">جارٍ جمع مواصفات جهازك…</pre>
+<button id="send" disabled>إرسال التحليل للبوت</button>
+<p class="muted" id="note"></p>
+<script>
+(function(){
+  var T = window.Telegram && window.Telegram.WebApp;
+  function gpu(){
+    try{
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl2') || c.getContext('webgl');
+      if(!gl) return '';
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext) return String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+      return String(gl.getParameter(gl.RENDERER) || '');
+    }catch(e){ return ''; }
+  }
+  var ua = navigator.userAgent || '';
+  var specs = {
+    ua: ua,
+    platform: navigator.platform || '',
+    touch: ('ontouchstart' in window),
+    maxTouchPoints: navigator.maxTouchPoints || 0,
+    screen: screen.width + 'x' + screen.height,
+    dpr: window.devicePixelRatio || 1,
+    cores: navigator.hardwareConcurrency || 0,
+    mem: navigator.deviceMemory || 0,
+    gpu: gpu(),
+    lang: navigator.language || ''
+  };
+  var lines = [
+    'نوع المتصفح/النظام: ' + ua,
+    'المنصة: ' + specs.platform,
+    'الشاشة: ' + specs.screen + ' (DPR ' + specs.dpr + ')',
+    'لمس: ' + (specs.touch ? 'نعم (' + specs.maxTouchPoints + ' نقاط)' : 'لا'),
+    'أنوية المعالج: ' + (specs.cores || 'غير معروفة'),
+    'ذاكرة الجهاز التقريبية: ' + (specs.mem ? specs.mem + ' GB' : 'غير معروفة'),
+    'كرت الشاشة: ' + (specs.gpu || 'غير معروف')
+  ];
+  document.getElementById('out').textContent = lines.join('\n');
+  var btn = document.getElementById('send');
+  var note = document.getElementById('note');
+  function send(){
+    if(T && T.sendData){
+      T.sendData(JSON.stringify(specs));
+      note.textContent = 'تم الإرسال ✅ ارجع للبوت وستصلك النتيجة.';
+      btn.disabled = true;
+    }
+  }
+  btn.addEventListener('click', send);
+  if(T){
+    try{ T.ready(); T.expand(); }catch(e){}
+    btn.disabled = false;
+    setTimeout(send, 700);
+  } else {
+    note.textContent = 'هذه الصفحة تعمل كاملًا داخل تيليجرام فقط (من زر البوت). افتحها من داخل المحادثة ليصل التحليل تلقائيًا.';
+  }
+})();
+</script>
+</body>
+</html>
