@@ -408,6 +408,14 @@ def main():
     BOT_NAME = me.get('username', '')
     log(f'Bot started @{BOT_NAME} games={len(GAMES)}')
     offset = None
+    try:
+        init = api('getUpdates', {'timeout': 0}, timeout=20)
+        ups = init.get('result', [])
+        if ups:
+            offset = ups[-1]['update_id'] + 1
+            log(f'drained {len(ups)} pending updates on start')
+    except Exception as e:
+        log(f'drain error: {e}')
     while True:
         try:
             params = {'timeout': 30}
