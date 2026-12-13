@@ -64,6 +64,19 @@
     }
   }
   btn.addEventListener('click', send);
+  var copyBtn = document.createElement('button');
+  copyBtn.textContent = '📋 نسخ المواصفات ولصقها للبوت';
+  copyBtn.style.marginTop = '10px';
+  copyBtn.style.background = '#1f6f43';
+  document.body.appendChild(copyBtn);
+  copyBtn.addEventListener('click', function(){
+    var txt = lines.join('\n');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ note.textContent = 'تم النسخ ✅ الصق المواصفات في محادثة البوت وسأحلّلها لك.'; });
+    } else {
+      note.textContent = txt;
+    }
+  });
   if(T){
     try{ T.ready(); T.expand(); }catch(e){}
     btn.disabled = false;
